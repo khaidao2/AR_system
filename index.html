@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FurnAR — Thử nội thất trong phòng bạn</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1612;
+      --brown: #6b4c35;
+      --gold: #c9a84c;
+      --muted: #8a7d72;
+      --card-bg: #fff;
+      --border: #e8e0d5;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(245,240,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--dark);
+    }
+    .logo span { color: var(--gold); }
+    nav { display: flex; gap: 32px; }
+    nav a {
+      font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; transition: color .2s;
+    }
+    nav a:hover { color: var(--dark); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 80px 40px 60px;
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    }
+    .hero-text h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 6vw, 72px);
+      font-weight: 300; line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .hero-text h1 em { color: var(--gold); font-style: italic; }
+    .hero-text p {
+      color: var(--muted); font-size: 15px; line-height: 1.7;
+      max-width: 400px; margin-bottom: 32px;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--dark); color: var(--cream);
+      padding: 14px 28px; border-radius: 40px;
+      font-size: 14px; letter-spacing: 0.05em;
+      text-decoration: none; transition: background .2s, transform .2s;
+    }
+    .hero-cta:hover { background: var(--brown); transform: translateY(-2px); }
+
+    .hero-visual {
+      background: linear-gradient(135deg, #e8ddd0, #d4c8b8);
+      border-radius: 24px; aspect-ratio: 4/3;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-visual::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 70%, rgba(201,168,76,0.15), transparent 60%);
+    }
+    .hero-visual-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: var(--brown); text-align: center;
+      z-index: 1;
+    }
+    .ar-badge {
+      position: absolute; top: 20px; right: 20px;
+      background: var(--gold); color: var(--dark);
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .steps {
+      background: var(--dark);
+      padding: 64px 40px;
+      display: flex; justify-content: center; gap: 0;
+    }
+    .steps-inner {
+      max-width: 900px; width: 100%;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    }
+    .step {
+      padding: 0 40px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+    .step:last-child { border-right: none; }
+    .step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 48px; color: var(--gold); opacity: 0.4;
+      display: block; margin-bottom: 12px;
+    }
+    .step h3 { color: #fff; font-size: 15px; margin-bottom: 8px; font-weight: 500; }
+    .step p { color: rgba(255,255,255,0.45); font-size: 13px; line-height: 1.6; }
+
+    /* ── PRODUCTS ── */
+    .products-section {
+      max-width: 1200px; margin: 0 auto;
+      padding: 80px 40px;
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 48px;
+    }
+    .section-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px; font-weight: 300;
+    }
+
+    /* Filters */
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; }
+    .filter-btn {
+      padding: 8px 20px; border-radius: 24px;
+      border: 1px solid var(--border);
+      background: transparent; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; color: var(--muted);
+      transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--dark); color: var(--cream); border-color: var(--dark);
+    }
+
+    /* Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 28px;
+    }
+
+    /* Card */
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+
+    .viewer-wrap {
+      position: relative;
+      background: #f0ebe3;
+      height: 280px;
+    }
+    model-viewer {
+      width: 100%; height: 100%;
+      background: transparent;
+      --poster-color: transparent;
+    }
+    model-viewer::part(default-progress-bar) { display: none; }
+
+    .loading-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #f0ebe3;
+      transition: opacity .4s;
+      pointer-events: none;
+    }
+    .loading-overlay.hidden { opacity: 0; }
+    .loading-spinner {
+      width: 36px; height: 36px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 10px;
+    }
+    .loading-overlay span {
+      font-size: 12px; color: var(--muted); letter-spacing: 0.08em;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* AR button */
+    .ar-btn {
+      position: absolute; bottom: 16px; right: 16px;
+      background: var(--dark); color: #fff;
+      border: none; border-radius: 24px;
+      padding: 10px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.06em; cursor: pointer;
+      display: flex; align-items: center; gap: 7px;
+      transition: background .2s, transform .2s;
+      z-index: 10;
+    }
+    .ar-btn:hover { background: var(--brown); transform: scale(1.04); }
+    .ar-btn svg { width: 15px; height: 15px; }
+
+    /* Color swatches */
+    .color-row {
+      position: absolute; bottom: 16px; left: 16px;
+      display: flex; gap: 8px;
+    }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer; transition: transform .15s, border-color .15s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .swatch:hover, .swatch.active { transform: scale(1.2); border-color: var(--dark); }
+
+    /* Card info */
+    .card-info { padding: 20px 22px 22px; }
+    .card-meta {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-weight: 600; line-height: 1.2;
+    }
+    .card-category {
+      font-size: 11px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+      background: var(--cream); padding: 4px 10px; border-radius: 12px;
+    }
+    .card-desc {
+      font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px;
+    }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 600; color: var(--brown);
+    }
+    .card-dims {
+      font-size: 11px; color: var(--muted); letter-spacing: 0.05em;
+    }
+
+    /* ── REQUIREMENTS SECTION ── */
+    .requirements {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 80px 40px;
+    }
+    .req-inner { max-width: 900px; margin: 0 auto; }
+    .req-inner h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px; font-weight: 300;
+      margin-bottom: 8px;
+    }
+    .req-inner > p { color: var(--muted); margin-bottom: 48px; }
+
+    .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .req-card {
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px;
+    }
+    .req-card h3 {
+      font-size: 14px; font-weight: 500;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--brown); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .req-card ul { list-style: none; }
+    .req-card ul li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--dark);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .req-card ul li:last-child { border-bottom: none; }
+    .req-card ul li span { color: var(--muted); font-size: 12px; }
+    .tag-good { background: #e8f5e9; color: #2e7d32; padding: 2px 10px; border-radius: 10px; font-size: 11px; }
+    .tag-warn { background: #fff3e0; color: #e65100; padding: 2px 10px; border-radius: 10px; font-size: 11px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); color: rgba(255,255,255,0.4);
+      text-align: center; padding: 28px;
+      font-size: 12px; letter-spacing: 0.06em;
+    }
+    footer span { color: var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      nav { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 32px; padding: 40px 20px; }
+      .hero-visual { display: none; }
+      .steps { padding: 48px 20px; }
+      .steps-inner { grid-template-columns: 1fr; gap: 32px; }
+      .step { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0 0 32px; }
+      .step:last-child { border-bottom: none; }
+      .products-section { padding: 48px 20px; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .req-grid { grid-template-columns: 1fr; }
+      .requirements { padding: 48px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Furn<span>AR</span></div>
+  <nav>
+    <a href="#">Bộ sưu tập</a>
+    <a href="#">Hướng dẫn</a>
+    <a href="#">Về chúng tôi</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Thử nội thất<br><em>ngay tại nhà</em><br>bạn.</h1>
+    <p>Không cần đến showroom. Chỉ cần mở điện thoại, hướng camera vào phòng và đặt thử bất kỳ sản phẩm nào — trực tiếp trong không gian thực của bạn.</p>
+    <a href="#products" class="hero-cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Khám phá bộ sưu tập
+    </a>
+  </div>
+  <div class="hero-visual">
+    <div class="ar-badge">AR Ready</div>
+    <div class="hero-visual-label">
+      <div style="font-size:48px;margin-bottom:8px">🛋️</div>
+      Xem trước trong phòng bạn
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="steps">
+  <div class="steps-inner">
+    <div class="step">
+      <span class="step-num">01</span>
+      <h3>Chọn sản phẩm</h3>
+      <p>Duyệt qua bộ sưu tập và chọn món đồ bạn thích. Xem thử 3D, đổi màu sắc.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">02</span>
+      <h3>Nhấn "Thử AR"</h3>
+      <p>Bấm nút AR trên điện thoại. Camera tự động nhận diện sàn nhà của bạn.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">03</span>
+      <h3>Đặt & quyết định</h3>
+      <p>Tap để đặt sản phẩm, di chuyển và xoay theo ý muốn. Thấy vừa thì đặt mua!</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="section-header">
+    <h2>Bộ sưu tập<br>nổi bật</h2>
+    <p style="color:var(--muted);font-size:13px">6 sản phẩm · AR Ready</p>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterProducts('all', this)">Tất cả</button>
+    <button class="filter-btn" onclick="filterProducts('sofa', this)">Sofa</button>
+    <button class="filter-btn" onclick="filterProducts('chair', this)">Ghế</button>
+    <button class="filter-btn" onclick="filterProducts('table', this)">Bàn</button>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<!-- REQUIREMENTS -->
+<section class="requirements">
+  <div class="req-inner">
+    <h2>Yêu cầu về hình ảnh<br>& 3D model</h2>
+    <p>Để AR hoạt động mượt mà trên mọi thiết bị, sản phẩm của bạn cần đáp ứng các tiêu chuẩn sau.</p>
+
+    <div class="req-grid">
+      <div class="req-card">
+        <h3>🖼️ Hình ảnh sản phẩm (thumbnail)</h3>
+        <ul>
+          <li>Định dạng <span><span class="tag-good">JPG / PNG / WebP</span></span></li>
+          <li>Kích thước tối thiểu <span>600 × 600px</span></li>
+          <li>Nền trắng hoặc nền mờ <span><span class="tag-good">Khuyên dùng</span></span></li>
+          <li>Dung lượng tối đa <span>2 MB</span></li>
+          <li>Tỉ lệ khung hình <span>1:1 hoặc 4:3</span></li>
+          <li>Ảnh nền phức tạp <span><span class="tag-warn">Tránh dùng</span></span></li>
+        </ul>
+      </div>
+
+      <div class="req-card">
+        <h3>📦 File 3D Model (.glb)</h3>
+        <ul>
+          <li>Định dạng bắt buộc <span><span class="tag-good">GLB / GLTF</span></span></li>
+          <li>Polygon (mobile) <span>< 50,000 triangles</span></li>
+          <li>Polygon (tối ưu) <span>< 10,000 triangles</span></li>
+          <li>Kích thước file <span>< 10 MB</span></li>
+          <li>Texture size <span>512 – 1024px (power of 2)</span></li>
+          <li>Trục tọa độ <span>Y-up, origin tại đáy</span></li>
+          <li>Scale chuẩn <span>1 unit = 1 mét</span></li>
+          <li>Định dạng FBX / OBJ <span><span class="tag-warn">Cần convert</span></span></li>
+        </ul>
+      </div>
+
+      <div class="req-card">
+        <h3>✅ Thiết bị người dùng</h3>
+        <ul>
+          <li>Android (Chrome 81+) <span><span class="tag-good">WebXR + Scene Viewer</span></span></li>
+          <li>iOS 12+ (Safari) <span><span class="tag-good">AR Quick Look</span></span></li>
+          <li>Desktop <span>Xem 3D, không có AR</span></li>
+          <li>Cần kết nối HTTPS <span><span class="tag-good">Bắt buộc</span></span></li>
+        </ul>
+      </div>
+
+      <div class="req-card">
+        <h3>🔧 Convert & tối ưu model</h3>
+        <ul>
+          <li>FBX → GLB <span>Blender (miễn phí)</span></li>
+          <li>Nén model online <span>gltf.report</span></li>
+          <li>Tải model miễn phí <span>Sketchfab.com</span></li>
+          <li>Kiểm tra model <span>modelviewer.dev</span></li>
+          <li>iOS cần thêm <span>.usdz (AR Quick Look)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 <span>FurnAR</span> — Demo template. Thay thế model GLB thật để dùng thực tế.</p>
+</footer>
+
+<script>
+  // ── Product Data ──
+  // 🔴 THAY src bằng đường dẫn file .glb thật của bạn
+  // 🔴 THAY poster bằng ảnh thumbnail thật
+  const products = [
+    {
+      id: 1, category: 'sofa',
+      name: 'Sofa Da Ý Premium',
+      desc: 'Da bò thật 100%, khung gỗ sồi tự nhiên, đệm cao su non cao cấp.',
+      price: '25.900.000đ',
+      dims: 'W240 × D95 × H85 cm',
+      src: 'models/scene.glb', // ← thay bằng sofa.glb thật
+      poster: 'https://via.placeholder.com/600x400/e8ddd0/6b4c35?text=Sofa+Da+Ý',
+      colors: ['#6b4c35', '#1a1612', '#8a7d72', '#c9a84c']
+    },
+    {
+      id: 2, category: 'sofa',
+      name: 'Sofa Vải Boucle',
+      desc: 'Chất liệu boucle Pháp mềm mại, phong cách Scandinavian hiện đại.',
+      price: '18.500.000đ',
+      dims: 'W210 × D90 × H78 cm',
+      src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      poster: 'https://via.placeholder.com/600x400/e0d8cc/6b4c35?text=Sofa+Boucle',
+      colors: ['#f5f0e8', '#d4c8b8', '#8a7d72']
+    },
+    {
+      id: 3, category: 'chair',
+      name: 'Ghế Eames Replica',
+      desc: 'Thiết kế kinh điển, vỏ nhựa ABS cứng, chân thép mạ crôm sáng bóng.',
+      price: '4.200.000đ',
+      dims: 'W62 × D60 × H85 cm',
+      src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      poster: 'https://via.placeholder.com/600x400/ddd4c5/6b4c35?text=Ghế+Eames',
+      colors: ['#1a1612', '#fff', '#c9a84c', '#6b4c35']
+    },
+    {
+      id: 4, category: 'chair',
+      name: 'Ghế Đọc Sách Wing',
+      desc: 'Tựa lưng cao bọc da mềm, phù hợp góc đọc sách hoặc văn phòng tại nhà.',
+      price: '8.900.000đ',
+      dims: 'W80 × D85 × H110 cm',
+      src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      poster: 'https://via.placeholder.com/600x400/d5cec4/6b4c35?text=Ghế+Wing',
+      colors: ['#6b4c35', '#1a1612', '#8a7d72']
+    },
+    {
+      id: 5, category: 'table',
+      name: 'Bàn Cà Phê Marble',
+      desc: 'Mặt đá cẩm thạch tự nhiên, chân inox mạ vàng, phong cách luxury tối giản.',
+      price: '12.500.000đ',
+      dims: 'W120 × D60 × H42 cm',
+      src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      poster: 'https://via.placeholder.com/600x400/d8d0c5/6b4c35?text=Bàn+Marble',
+      colors: ['#fff', '#d4c8b8', '#1a1612']
+    },
+    {
+      id: 6, category: 'table',
+      name: 'Bàn Ăn Gỗ Walnut',
+      desc: 'Gỗ óc chó Mỹ nguyên tấm, vân gỗ tự nhiên độc đáo, chân gỗ sồi.',
+      price: '32.000.000đ',
+      dims: 'W180 × D90 × H75 cm',
+      src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      poster: 'https://via.placeholder.com/600x400/c8bfb0/6b4c35?text=Bàn+Walnut',
+      colors: ['#5c3d28', '#8a6040', '#c9a84c']
+    }
+  ];
+
+  let activeFilter = 'all';
+
+  function filterProducts(cat, btn) {
+    activeFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    const filtered = activeFilter === 'all' ? products : products.filter(p => p.category === activeFilter);
+
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="viewer-wrap">
+          <div class="loading-overlay" id="loading-${p.id}">
+            <div class="loading-spinner"></div>
+            <span>Đang tải model</span>
+          </div>
+
+          <model-viewer
+            id="mv-${p.id}"
+            src="${p.src}"
+            poster="${p.poster}"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            camera-controls
+            auto-rotate
+            auto-rotate-delay="1000"
+            rotation-per-second="30deg"
+            shadow-intensity="1"
+            exposure="0.8"
+            alt="${p.name}">
+          </model-viewer>
+
+          <div class="color-row">
+            ${p.colors.map((c, i) => `
+              <div class="swatch ${i===0?'active':''}"
+                style="background:${c}"
+                title="${c}"
+                onclick="changeColor(${p.id}, '${c}', this)">
+              </div>
+            `).join('')}
+          </div>
+
+          <button class="ar-btn" onclick="launchAR(${p.id})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            Thử AR
+          </button>
+        </div>
+
+        <div class="card-info">
+          <div class="card-meta">
+            <div class="card-name">${p.name}</div>
+            <div class="card-category">${p.category}</div>
+          </div>
+          <p class="card-desc">${p.desc}</p>
+          <div class="card-footer">
+            <div class="card-price">${p.price}</div>
+            <div class="card-dims">${p.dims}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Loading handler
+    filtered.forEach(p => {
+      const mv = document.getElementById(`mv-${p.id}`);
+      const overlay = document.getElementById(`loading-${p.id}`);
+      if (mv && overlay) {
+        mv.addEventListener('load', () => overlay.classList.add('hidden'));
+        mv.addEventListener('error', () => {
+          overlay.innerHTML = '<span style="color:#c0392b">Không tải được model</span>';
+        });
+        // Fallback: ẩn overlay sau 5s
+        setTimeout(() => overlay.classList.add('hidden'), 5000);
+      }
+    });
+  }
+
+  function changeColor(id, color, swatchEl) {
+    // Highlight swatch
+    const card = swatchEl.closest('.product-card');
+    card.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    swatchEl.classList.add('active');
+    // Note: thay màu thật cần model có material named, dùng model-viewer setAttribute
+    // Đây là placeholder visual
+    console.log(`Product ${id} color changed to ${color}`);
+  }
+
+  function launchAR(id) {
+    const mv = document.getElementById(`mv-${id}`);
+    if (mv) {
+      mv.activateAR();
+    }
+  }
+
+  // Init
+  renderProducts();
+</script>
+</body>
+</html>
